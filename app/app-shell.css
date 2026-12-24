@@ -78,3 +78,4 @@ html{scroll-padding-bottom:132px}button,a,input,select,summary{touch-action:mani
 @media(max-height:700px){.dial-wrap{height:440px}.time-dial{top:112px}.editor-character{top:calc(112px + 15.3cqw)}.dial-wrap input[type=time]{height:68px;font-size:70px}#dial-hint,.dial-wrap>.field-error{top:88px}.editor-character .character-eyes{top:10cqw}.character-eyes .eye{width:16cqw;height:18cqw}.repeat-trigger{bottom:117px}.character-controls{bottom:16px}}
 
 @media(max-width:400px){#repeat-settings .days{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+@media(max-height:700px){.editor-character .character-eyes{top:6cqw}.character-eyes .eye{width:14cqw;height:15cqw}}
