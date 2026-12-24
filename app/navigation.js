@@ -3,6 +3,7 @@
 // Реальные разделы приложения, без повторных копий карточек и обработчиков
 (() => {
   const main=document.querySelector('#main-content');
+  document.querySelector('.topbar').hidden=true;
   const createView=(id,title)=>{
     const view=document.createElement('section');view.className='app-view';view.id=`view-${id}`;view.dataset.view=id;
     view.setAttribute('aria-labelledby',`view-title-${id}`);
@@ -12,12 +13,12 @@
   home.append(document.querySelector('.alarm-panel'),document.querySelector('.saved-section'));
   const demo=document.createElement('aside');demo.className='demo-entry';
   demo.innerHTML='<div><strong>Проверить утро без ожидания</strong><p>Деморежим: два задания без камеры, звук настоящий</p></div><button id="demo-start" class="secondary" type="button">Попробовать демо</button>';
-  home.append(demo);
+  const scheduleNote=document.createElement('aside');scheduleNote.className='schedule-note';scheduleNote.innerHTML='<strong>Проверка звонка в браузере</strong><p>По времени звонит, пока эта страница открыта на экране. Блокировка телефона и закрытый браузер пока не поддерживаются</p><button id="schedule-sound-check" class="text-button" type="button">Проверить звук</button>';home.append(scheduleNote,demo);
   const plan=createView('plan','Сон и подъёмы');plan.append(document.querySelector('.calendar-card'));
   const stats=document.createElement('section');stats.className='sleep-stats';stats.setAttribute('aria-labelledby','sleep-stats-title');
   stats.innerHTML='<div class="section-heading"><h2 id="sleep-stats-title">Как прошла неделя</h2><button id="sleep-add" type="button" class="text-button">Отметить сон ＋</button></div><div id="sleep-stats-content"></div><p class="stats-note">Только твои отметки — телефон пока не измеряет сон</p>';
   plan.append(stats);
-  document.querySelector('#editor-items').before(document.querySelector('.music-card'));
+  document.querySelector('#melody-content').append(document.querySelector('.music-card'));
   const pet=createView('pet','Питомец');pet.append(document.querySelector('.pet-card'));
   const help=createView('help','Как это работает');help.append(document.querySelector('.routine-card'),document.querySelector('.prototype-note'));
   const guide=document.createElement('button');guide.type='button';guide.className='secondary';guide.textContent='Пройти обучение';guide.addEventListener('click',()=>openOnboarding());help.querySelector('h1').after(guide);
@@ -67,15 +68,18 @@
   document.addEventListener('camera-setup-changed',()=>{if(dialog.open)renderStep();});
   const steps=[
     ['Начнём с камеры','Выбери живую камеру для фотозаданий или деморежим, чтобы сначала посмотреть приложение без снимков'],
-    ['Настрой своё утро','Нажми «Добавь будильник». Выбери время, дни, мелодию и предметы на кухне, затем сохрани'],
+    ['Подготовь кухню','Отметь предметы, которые есть дома. Если нужного нет в списке, добавь свой с фотообразцом'],
     ['Два снимка — и ты на ногах','Сфотографируй предмет на кухне и сделай селфи со щёткой в ванной. На задания даются 2 тихие минуты, затем громкость вернётся'],
-    ['Попробуй сейчас','Запусти демо с главной и пройди два задания с тестовыми снимками. Распознавание имитируется. При закрытом браузере звонка не будет']
+    ['Твоё утро готово','Добавить будильник, выбери время и повтор. Мелодия открывается кнопкой на герое, предметы уже сохранены. Звонок по времени работает только при открытой странице']
   ];
   let step=0;const dialog=document.querySelector('#onboarding');
-  function renderStep(){permissionCard.hidden=step!==0;document.querySelector('#onboarding-next').disabled=step===0&&!cameraMode;document.querySelector('#onboarding-progress').textContent=`${step+1} из ${steps.length}`;document.querySelector('#onboarding-title').textContent=steps[step][0];document.querySelector('#onboarding-copy').textContent=steps[step][1];document.querySelector('#onboarding-back').disabled=step===0;document.querySelector('#onboarding-next').textContent=step===steps.length-1?'Понятно':'Дальше';}
+  function renderStep(){permissionCard.hidden=step!==0;document.querySelector('#onboarding-kitchen').hidden=step!==1;document.querySelector('#onboarding-next').disabled=(step===0&&!cameraMode)||(step===1&&!state.kitchenItems.length);document.querySelector('#onboarding-progress').textContent=`${step+1} из ${steps.length}`;document.querySelector('#onboarding-title').textContent=steps[step][0];document.querySelector('#onboarding-copy').textContent=steps[step][1];document.querySelector('#onboarding-back').disabled=step===0;document.querySelector('#onboarding-next').textContent=step===steps.length-1?'Понятно':'Дальше';}
   function markSeen(){try{localStorage.setItem('alarm-onboarding-v1','seen');}catch{}}
   function openOnboarding(){step=0;renderStep();if(!dialog.open)dialog.showModal();}
   function closeOnboarding(){dialog.close();markSeen();}
+  document.querySelector('#onboarding-kitchen').addEventListener('click',()=>KitchenSetup.open());
+  document.addEventListener('kitchen-updated',()=>{if(dialog.open)renderStep();});
+  const kitchenSettings=document.createElement('button');kitchenSettings.type='button';kitchenSettings.className='secondary';kitchenSettings.textContent='Предметы на кухне';kitchenSettings.addEventListener('click',()=>KitchenSetup.open());help.append(kitchenSettings);
   document.querySelector('#onboarding-next').addEventListener('click',()=>{if(step===steps.length-1)closeOnboarding();else{step++;renderStep();}});
   document.querySelector('#onboarding-back').addEventListener('click',()=>{step=Math.max(0,step-1);renderStep();});
   document.querySelector('#onboarding-close').addEventListener('click',closeOnboarding);

@@ -25,12 +25,13 @@ const UX = (() => {
       element('#storage-warning').hidden = false;
       element('#storage-warning').textContent = 'Часть сохранённых настроек не удалось прочитать. Проверь будильники перед сохранением — исходные данные пока не перезаписаны';
     }
-    return {alarms, custom, pet:value.pet, audio:value.audio && typeof value.audio === 'object' && !Array.isArray(value.audio) ? value.audio : {}};
+    const kitchenItems=[...new Set((Array.isArray(value.kitchenItems)?value.kitchenItems:alarms.flatMap(alarm=>alarm.items)).filter(id=>ids.has(id)))];
+    return {alarms, custom, kitchenItems, pet:value.pet, audio:value.audio && typeof value.audio === 'object' && !Array.isArray(value.audio) ? value.audio : {}};
   }
   function clearEditorError() {
     element('#editor-error').textContent = '';
     document.querySelectorAll('.field-error').forEach(node=>node.remove());
-    document.querySelectorAll('#alarm-form [aria-invalid]').forEach(control=>{
+    document.querySelectorAll('#alarm-form [aria-invalid],#repeat-settings [aria-invalid],#kitchen-setup [aria-invalid]').forEach(control=>{
       control.removeAttribute('aria-invalid');
       const ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(id=>id && id !== 'editor-error' && !id.startsWith('field-error-'));
       if (ids.length) control.setAttribute('aria-describedby',ids.join(' ')); else control.removeAttribute('aria-describedby');

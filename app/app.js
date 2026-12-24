@@ -1,7 +1,7 @@
 'use strict';
 /* Каталог и согласованные тексты встроены ниже из app-context: черновик открывается и как файл. */
 const ITEMS = [{"id": "stove", "name": "плита", "description": "Кухонная плита или её варочная поверхность"}, {"id": "oven", "name": "духовка", "description": "Духовой шкаф"}, {"id": "kettle", "name": "чайник", "description": "Чайник"}, {"id": "microwave", "name": "микроволновка", "description": "Микроволновая печь"}, {"id": "fridge", "name": "холодильник", "description": "Холодильник"}, {"id": "milk_package", "name": "упаковка молока", "description": "Упаковка молока"}, {"id": "tea", "name": "чай", "description": "Чай; вид упаковки пользователем не уточнён"}, {"id": "eggs", "name": "яйца", "description": "Яйца"}, {"id": "forks", "name": "вилки", "description": "Столовые вилки"}, {"id": "spoons", "name": "ложки", "description": "Столовые ложки"}, {"id": "knives", "name": "ножи", "description": "Кухонные или столовые ножи"}, {"id": "pot", "name": "кастрюля", "description": "Кастрюля"}, {"id": "dishwasher", "name": "посудомойка", "description": "Посудомоечная машина"}, {"id": "hood", "name": "вытяжка", "description": "Кухонная вытяжка"}, {"id": "towel", "name": "полотенце", "description": "Полотенце"}, {"id": "salt", "name": "соль", "description": "Соль; вид упаковки пользователем не уточнён"}, {"id": "plate", "name": "тарелка", "description": "Тарелка"}, {"id": "cup", "name": "чашка", "description": "Чашка"}, {"id": "pasta", "name": "макароны", "description": "Макароны; вид упаковки пользователем не уточнён"}, {"id": "pan", "name": "сковородка", "description": "Сковородка"}, {"id": "sink", "name": "раковина", "description": "Кухонная раковина"}, {"id": "bag", "name": "пакет", "description": "Пакет; разновидность пользователем не уточнена"}];
-const TEXTS = {"kitchen_setup_title": "Что найдётся на твоей кухне?", "add_custom_item": "Добавить свой предмет", "custom_item_name": "Название предмета", "custom_item_reference_photo": "Сфотографировать предмет", "item_mission": "Сфотографируй: {предмет}. Заодно поздоровайся с кухней", "selfie_mission": "Теперь селфи с зубной щёткой во рту. Утренний образ готов", "item_not_recognized": "Не удалось распознать {предмет}. Попробуй ещё раз", "camera_unavailable": "Камера недоступна. Можно аварийно выключить будильник", "success": "Ты встал! Кровать попробует вернуть тебя — держись", "home_title": "Утро начинается с двух шагов", "home_benefit": "Две фотки и ты уже на ногах", "empty_alarms": "Пока нет будильников:( Пора это исправить", "create_alarm": "Добавь будильник"};
+const TEXTS = {"kitchen_setup_title": "Что найдётся на твоей кухне?", "add_custom_item": "Добавить свой предмет", "custom_item_name": "Название предмета", "custom_item_reference_photo": "Сфотографировать предмет", "item_mission": "Сфотографируй: {предмет}. Заодно поздоровайся с кухней", "selfie_mission": "Теперь селфи с зубной щёткой во рту. Утренний образ готов", "item_not_recognized": "Не удалось распознать {предмет}. Попробуй ещё раз", "camera_unavailable": "Камера недоступна. Можно аварийно выключить будильник", "success": "Ты встал! Кровать попробует вернуть тебя — держись", "home_title": "Утро начинается с двух шагов", "home_benefit": "Две фотки и ты уже на ногах", "empty_alarms": "Пока нет будильников:( Пора это исправить", "create_alarm": "Добавить будильник"};
 
 const $ = (selector) => document.querySelector(selector);
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -11,7 +11,7 @@ const STORAGE_KEY = 'alarm-browser-draft-v1';
 let state = UX.readState(STORAGE_KEY, ITEMS);
 let editorVersion = 0;
 let editorBaseline='';
-function editorDraft(){return JSON.stringify({time:$('#alarm-time').value,days:checked('days'),items:checked('items'),audio:typeof AlarmAudio==='undefined'?{}:AlarmAudio.selection(),customName:$('#custom-name').value,reference:Boolean(customReference)});}
+function editorDraft(){return JSON.stringify({time:$('#alarm-time').value,days:checked('days'),audio:typeof AlarmAudio==='undefined'?{}:AlarmAudio.selection()});}
 function editorHasChanges(){return !$('#editor').hidden && editorBaseline!==editorDraft();}
 async function requestCloseEditor(){
   if(editorHasChanges() && !await UX.confirmRemoval('Выйти без сохранения?','Будильник не изменится. Несохранённые время, дни, мелодия и выбор предметов будут потеряны','Выйти без сохранения','Продолжить настройку'))return false;
@@ -109,6 +109,7 @@ function renderItems(selected = []) {
 }
 function openEditor(id = null) {
   if (!cameraMode) { document.dispatchEvent(new Event('camera-setup-requested')); return; }
+  if(!state.kitchenItems.length){document.dispatchEvent(new CustomEvent('kitchen-setup-requested',{detail:{alarmId:id}}));return;}
   editorVersion++;
   UX.clearEditorError();
   editingId = id;
@@ -117,10 +118,6 @@ function openEditor(id = null) {
   $('#editor-title').textContent = alarm ? 'Настройка будильника' : 'Новый будильник';
   $('#alarm-time').value = alarm?.time || '07:30';
   $('#day-picker').innerHTML = dayNames.map((day,index) => `<label><input type="checkbox" name="days" value="${index}" ${(alarm?.days || [0,1,2,3,4]).includes(index) ? 'checked' : ''}><span>${day}</span></label>`).join('');
-  renderItems(alarm?.items || []);
-  $('#custom-name').value = '';
-  customReference = null;
-  $('#custom-photo-status').textContent = 'Фотообразец останется здесь до удаления предмета';
   $('#editor-error').textContent = '';
   editorReturnScroll = window.scrollY;
   $('.shell').hidden = true;
@@ -197,12 +194,12 @@ async function saveCustomItem() {
 function saveAlarm(event) {
   event.preventDefault();
   const days = checked('days').map(Number);
-  const items = checked('items');
+  const items = [...state.kitchenItems];
   const time = $('#alarm-time').value;
   UX.clearEditorError();
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { UX.editorError('Выбери время подъёма', '#alarm-time'); return; }
-  if (!days.length) { UX.editorError('Выбери хотя бы один день недели', '#editor-days'); return; }
-  if (!items.length) { UX.editorError('Отметь хотя бы один предмет на кухне', '#editor-items'); return; }
+  if (!days.length) { $('#repeat-settings').showModal();UX.editorError('Выбери хотя бы один день недели', '#editor-days'); return; }
+  if (!items.length) { document.dispatchEvent(new Event('kitchen-setup-requested'));return; }
   if (!cameraMode) { document.dispatchEvent(new Event('camera-setup-requested')); return; }
   const alarm = {id:editingId || makeId('alarm-'), time, days, items, enabled:true, demo:cameraMode === 'demo',audio:AlarmAudio.selection()};
   const previous = [...state.alarms];
@@ -210,6 +207,7 @@ function saveAlarm(event) {
   if (index >= 0) state.alarms[index] = alarm; else state.alarms.push(alarm);
   const previousAudio=state.audio;state.audio=alarm.audio;
   if (!persist()) { state.alarms = previous; state.audio=previousAudio; return; }
+  AlarmAudio.arm();
   closeEditor();
   renderHome();
   toast(index >= 0 ? 'Будильник успешно обновлён' : 'Будильник успешно добавлен');
@@ -220,28 +218,30 @@ async function removeCustomItem(id) {
   const selected = checked('items').filter(value => value !== id);
   const previousCustom = state.custom;
   const previousAlarms = state.alarms;
+  const previousKitchen=state.kitchenItems;
+  state.kitchenItems=state.kitchenItems.filter(value=>value!==id);
   state.custom = state.custom.filter(item => item.id !== id);
   state.alarms = state.alarms.map(alarm=>{
     const items = alarm.items.filter(item=>item !== id);
     return {...alarm, items, enabled:alarm.enabled && items.length > 0};
   });
-  if (!persist()) { state.custom = previousCustom; state.alarms = previousAlarms; return; }
+  if (!persist()) { state.custom = previousCustom; state.alarms = previousAlarms; state.kitchenItems=previousKitchen; return; }
   try {
     await photoStore('delete', item.referenceId);
     renderItems(selected);
     renderHome();
   } catch {
-    state.custom = previousCustom; state.alarms = previousAlarms; persist();
+    state.custom = previousCustom; state.alarms = previousAlarms; state.kitchenItems=previousKitchen; persist();
     UX.editorError('Не удалось удалить фотообразец. Попробуй ещё раз', '#custom-capture');
   }
 }
-function startMorning(alarm = null) {
+function startMorning(alarm = null, {scheduled=false} = {}) {
   AlarmAudio.configure(alarm?.audio || state.audio);
   const choices = alarm ? catalog().filter(item => alarm.items.includes(item.id)) : ITEMS;
   if (!choices.length) { toast('Сначала выбери предметы в настройках'); return; }
   if (alarm && !alarm.enabled) { toast('Сначала включи будильник'); return; }
   const item = choices[Math.floor(Math.random() * choices.length)];
-  session = {id:makeId('mission-'),stage:'ringing', item, isDemoPhoto:false, cameraError:false, fallbackUsed:false, alarmId:alarm?.id, liveCamera:Boolean(alarm && !alarm.demo)};
+  session = {scheduled,id:makeId('mission-'),stage:'ringing', item, isDemoPhoto:false, cameraError:false, fallbackUsed:false, alarmId:alarm?.id, liveCamera:Boolean(alarm && !alarm.demo)};
   $('#recovery-note').hidden = true;
   $('#recognition-mode').value = 'accept';
   $('#camera-failure').disabled = false;
@@ -272,6 +272,9 @@ function renderMissionContent() {
   const area = $('#mission-content');
   if (!session) return;
   const stage = session.stage;
+  $('#exit-morning').setAttribute('aria-label',session.scheduled?'Остановить браузерный будильник':'Закрыть демо');
+  $('#morning-title').textContent=session.scheduled?'Утренние задания':'Утренние задания · демо';
+  $('#morning > .demo-strip').textContent=session.scheduled?'Браузерный звонок по расписанию · проверка фото имитируется':'Звук настоящий · срабатывание по расписанию и проверка ИИ пока имитируются';
   $('#demo-controls').hidden = stage === 'done' || stage === 'emergency' || session.cameraError;
   $('#timer-row').hidden = !['item','selfie'].includes(stage) || session.cameraError;
   if (session.cameraError) {
@@ -279,7 +282,7 @@ function renderMissionContent() {
     return;
   }
   if (stage === 'ringing') {
-    area.innerHTML = `<div class="mission-hero"><small>ДЕМОЗВОНОК</small><div class="big-number">Пора!</div><small>ПЕРВЫЙ ШАГ — ВСТАТЬ</small></div><p class="mission-copy">Сегодня на кухне ждёт: <strong>${escapeHTML(session.item.name)}</strong>. Затем — селфи со щёткой в ванной</p><button class="primary" data-mission="begin">Встал, иду на кухню <span aria-hidden="true">↗</span></button>`;
+    area.innerHTML = `<div class="mission-hero"><small>${session.scheduled?'ПОРА ВСТАВАТЬ':'ДЕМОЗВОНОК'}</small><div class="big-number">Пора!</div><small>ПЕРВЫЙ ШАГ — ВСТАТЬ</small></div><p class="mission-copy">Сегодня на кухне ждёт: <strong>${escapeHTML(session.item.name)}</strong>. Затем — селфи со щёткой в ванной</p><button class="primary" data-mission="begin">Встал, иду на кухню <span aria-hidden="true">↗</span></button>`;
     return;
   }
   if (stage === 'done' || stage === 'emergency') {
@@ -393,7 +396,7 @@ $('#request-camera').addEventListener('click', requestCamera);
 $('#demo-camera').addEventListener('click', () => { setCameraMode('demo'); toast('Деморежим включён — камера не нужна'); $('#permission-status').textContent = 'Демо без камеры. Разрешение только имитируется; в приложении для iPhone без камеры включить будильник нельзя'; });
 $('#custom-add').addEventListener('click', saveCustomItem);
 document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.dataset.close === 'editor' ? requestCloseEditor() : $('#' + button.dataset.close).close()));
-$('#editor').addEventListener('click', event => { const button = event.target.closest('[data-delete-item]'); if (button) removeCustomItem(button.dataset.deleteItem); });
+document.addEventListener('click', event => { const button = event.target.closest('[data-delete-item]'); if (button) removeCustomItem(button.dataset.deleteItem); });
 $('#alarm-list').addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button) return;
@@ -439,7 +442,7 @@ async function captureMission() {
   }
 }
 $('#custom-capture').addEventListener('click',async()=>{
-  if(cameraMode!=='real'){document.dispatchEvent(new Event('camera-setup-requested'));toast('Для своего фотообразца выбери живую камеру в настройках доступа');return;}
+  if(cameraMode!=='real'){toast('Для своего фотообразца разреши камеру в разделе «Помощь»','error');return;}
   const version = editorVersion;
   try {
     const photo = await LiveCamera.capture('environment');

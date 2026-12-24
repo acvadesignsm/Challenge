@@ -9,17 +9,19 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="bright-theme.css">
   <link rel="stylesheet" href="characters.css">
-  <link rel="stylesheet" href="app-shell.css?v=13">
-  <script defer src="ux.js?v=2"></script>
-  <script defer src="recovery.js?v=2"></script>
-  <script defer src="app.js?v=14"></script>
-  <script defer src="audio.js?v=5"></script>
+  <link rel="stylesheet" href="app-shell.css?v=15">
+  <script defer src="ux.js?v=3"></script>
+  <script defer src="recovery.js?v=3"></script>
+  <script defer src="app.js?v=16"></script>
+  <script defer src="audio.js?v=6"></script>
   <script defer src="sleep.js?v=7"></script>
   <script defer src="sleep-dial.js"></script>
   <script defer src="interface.js?v=11"></script>
   <script defer src="pet.js?v=9"></script>
   <script defer src="camera.js?v=2"></script>
-  <script defer src="navigation.js?v=6"></script>
+  <script defer src="setup.js?v=1"></script>
+  <script defer src="navigation.js?v=7"></script>
+  <script defer src="schedule.js?v=1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">К основному содержимому</a>
@@ -30,9 +32,8 @@
       <div class="intro"><p class="eyebrow">Завтра начинается сегодня</p><h1><span>Утро без</span> <span>«ещё пять минут»</span></h1><p class="intro-copy">Сначала кухня, потом ванная. А там и день начался</p></div>
       <section class="dashboard" aria-label="Будильники">
         <button id="add-alarm" class="alarm-panel create-alarm-card" type="button">
-          <span class="create-copy"><strong>Добавь будильник</strong><span>Две фотки и ты уже на ногах</span></span>
+          <span class="create-copy"><strong>Добавить будильник</strong><span>Две фотки и ты уже на ногах</span></span>
           <span class="create-mascot" aria-hidden="true"><span class="create-eyes"><i></i><i></i></span><span class="create-smile"></span></span>
-          <span class="create-plus" aria-hidden="true">＋</span>
         </button>
 
         <div class="left-panel">
@@ -97,8 +98,9 @@
           <div class="editor-character" aria-hidden="true"><div class="character-eyes"><i class="eye"></i><i class="eye"></i></div></div>
 
           <p id="dial-hint" class="field-hint">Потяни маркер или введи время</p>
+          <button id="editor-repeat" class="repeat-trigger" type="button"><span>Повтор</span><strong id="repeat-summary">Пн — Пт</strong><span aria-hidden="true">⌄</span></button>
           <div class="character-controls">
-            <div><button id="editor-sound" type="button" aria-label="Прослушать мелодию" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4ZM15 8q5 4 0 8M18 5q8 7 0 14"/></svg></button><span>Мелодия</span></div>
+            <div><button id="editor-sound" type="button" aria-label="Выбрать мелодию"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4ZM15 8q5 4 0 8M18 5q8 7 0 14"/></svg></button><span>Мелодия</span></div>
             <div><button class="character-save" type="submit" aria-label="Сохранить настройки будильника"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button><span>Сохранить</span></div>
             <div><button type="button" data-close="editor" aria-label="Отменить настройку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><span>Отмена</span></div>
           </div>
@@ -106,15 +108,17 @@
       </section>
       <div class="editor-fields">
         <p id="editor-error" class="error" role="alert" tabindex="-1"></p>
-    <fieldset id="editor-days"><legend>Дни недели</legend><div id="day-picker" class="days"></div></fieldset>
-    <fieldset id="editor-items"><legend>Что найдётся на твоей кухне?</legend><p class="field-hint">Отметь хотя бы один предмет. Утром выберем один из них</p><div id="item-picker" class="item-picker"></div></fieldset>
-    <details class="custom-item"><summary>＋ Добавить свой предмет</summary><label class="field-label" for="custom-name">Название предмета</label><input id="custom-name" type="text" maxlength="60" placeholder="Например, кофемашина…" autocomplete="off" name="custom-name"><button id="custom-capture" class="secondary" type="button">Сфотографировать предмет</button><p id="custom-photo-status" class="field-hint">Фотообразец останется здесь до удаления предмета</p><button id="custom-add" class="secondary" type="button">Добавить предмет</button></details>
     <section class="permission-card"><strong>Без камеры утро не получится</strong><p>Разреши доступ перед включением будильника</p><button id="request-camera" type="button" class="secondary">Разрешить камеру</button><button id="demo-camera" type="button" class="secondary">Включить деморежим без камеры</button><p id="permission-status" class="field-hint" role="status">Доступ ещё не проверен</p></section>
-    <button type="submit" class="primary">Сохранить будильник <span aria-hidden="true">↗</span></button>
       </div>
     </form>
   </section>
 
+  <dialog id="repeat-settings" aria-labelledby="repeat-title"><div class="dialog-header"><h2 id="repeat-title">Дни повторения</h2><button class="icon-button" type="button" data-close="repeat-settings" aria-label="Закрыть выбор дней">×</button></div>    <fieldset id="editor-days"><legend>Дни недели</legend><div id="day-picker" class="days"></div></fieldset>
+<button class="primary" type="button" data-close="repeat-settings">Готово</button></dialog>
+  <dialog id="melody-settings" aria-labelledby="melody-title"><div class="dialog-header"><h2 id="melody-title">Выбрать мелодию</h2><button class="icon-button" type="button" data-close="melody-settings" aria-label="Закрыть выбор мелодии">×</button></div><div id="melody-content"></div><button class="primary" type="button" data-close="melody-settings">Готово</button></dialog>
+  <dialog id="kitchen-setup" aria-labelledby="kitchen-title"><div class="dialog-header"><h2 id="kitchen-title">Твоя кухня</h2><button id="kitchen-close" class="icon-button" type="button" aria-label="Закрыть выбор предметов">×</button></div><p class="field-hint">Выбери предметы один раз — они подойдут для всех будильников</p>    <fieldset id="editor-items"><legend>Что найдётся на твоей кухне?</legend><p class="field-hint">Отметь хотя бы один предмет. Утром выберем один из них</p><div id="item-picker" class="item-picker"></div></fieldset>
+    <details class="custom-item"><summary>＋ Добавить свой предмет</summary><label class="field-label" for="custom-name">Название предмета</label><input id="custom-name" type="text" maxlength="60" placeholder="Например, кофемашина…" autocomplete="off" name="custom-name"><button id="custom-capture" class="secondary" type="button">Сфотографировать предмет</button><p id="custom-photo-status" class="field-hint">Фотообразец останется здесь до удаления предмета</p><button id="custom-add" class="secondary" type="button">Добавить предмет</button></details>
+<button id="kitchen-save" class="primary" type="button">Сохранить предметы</button></dialog>
   <dialog id="morning" aria-labelledby="morning-title"><div class="dialog-header"><h2 id="morning-title">Утренние задания · демо</h2><button id="exit-morning" class="icon-button" aria-label="Закрыть демо">×</button></div><div class="demo-strip">Звук настоящий · срабатывание по расписанию и проверка ИИ пока имитируются</div><div class="alarm-audio-status"><p id="alarm-sound-status" role="status"></p><button id="resume-alarm-audio" type="button" class="secondary" hidden>Включить звук</button></div><p id="recovery-note" class="demo-strip" role="status" hidden></p><div id="mission-content"></div><div id="timer-row" class="timer-row" hidden><span id="ring-state" role="status">Звук условно затих</span><span id="timer" role="timer" aria-live="off">02:00</span></div><details id="demo-controls" class="demo-controls"><summary>Проверить запасные сценарии</summary><label class="field-label" for="recognition-mode">Имитация ответа распознавания</label><select id="recognition-mode"><option value="accept">Фото подходит</option><option value="reject">Фото не подходит</option><option value="unavailable">Распознавание недоступно</option></select><button id="camera-failure" class="text-button">Камера стала недоступна</button><button id="fast-timer" class="text-button">Проверить возврат громкости через 2 минуты</button></details></dialog>
 
   <dialog id="gallery" aria-labelledby="gallery-title"><div class="dialog-header"><div><p class="eyebrow">ТОЛЬКО НА ЭТОМ УСТРОЙСТВЕ</p><h2 id="gallery-title">Селфи за неделю</h2></div><button class="icon-button" data-close="gallery" aria-label="Закрыть селфи">×</button></div><p class="field-hint">Хранятся 7 дней с момента съёмки. Просроченные снимки удаляются при открытии и пока страница работает. Автоматическое удаление при закрытом приложении проверим в версии для iPhone</p><div id="gallery-list"></div></dialog>
@@ -124,7 +128,7 @@
     <form method="dialog" class="removal-actions"><button class="secondary" value="cancel">Оставить</button><button class="primary" value="delete">Удалить</button></form>
   </dialog>
   <dialog id="camera-capture" aria-labelledby="capture-title"><div class="dialog-header"><h2 id="capture-title">Сфотографировать</h2><button id="capture-close" class="icon-button" aria-label="Закрыть камеру" type="button">×</button></div><p id="capture-status" role="status">Включаем камеру…</p><video id="capture-video" autoplay playsinline muted></video><button id="capture-shutter" class="primary" type="button" disabled>Сделать снимок</button><button id="capture-retry" class="secondary" type="button" hidden>Повторить доступ к камере</button></dialog>
-  <dialog id="onboarding" aria-labelledby="onboarding-title"><div class="dialog-header"><span id="onboarding-progress">1 из 3</span><button id="onboarding-close" class="icon-button" aria-label="Закрыть обучение" type="button">×</button></div><h2 id="onboarding-title" tabindex="-1"></h2><p id="onboarding-copy"></p><div id="onboarding-permissions"></div><div class="onboarding-actions"><button id="onboarding-back" class="secondary" type="button">Назад</button><button id="onboarding-next" class="primary" type="button">Дальше</button></div><button id="onboarding-demo" class="text-button" type="button">Сразу попробовать демо без камеры</button></dialog>
+  <dialog id="onboarding" aria-labelledby="onboarding-title"><div class="dialog-header"><span id="onboarding-progress">1 из 3</span><button id="onboarding-close" class="icon-button" aria-label="Закрыть обучение" type="button">×</button></div><h2 id="onboarding-title" tabindex="-1"></h2><p id="onboarding-copy"></p><div id="onboarding-permissions"></div><button id="onboarding-kitchen" class="secondary" type="button" hidden>Выбрать предметы на кухне</button><div class="onboarding-actions"><button id="onboarding-back" class="secondary" type="button">Назад</button><button id="onboarding-next" class="primary" type="button">Дальше</button></div><button id="onboarding-demo" class="text-button" type="button">Сразу попробовать демо без камеры</button></dialog>
   <dialog id="sleep-entry" aria-labelledby="sleep-entry-title">
     <div class="dialog-header"><h2 id="sleep-entry-title">Как поспалось?</h2><button id="sleep-close" class="icon-button" type="button" aria-label="Закрыть отметку сна">×</button></div>
     <form id="sleep-form" novalidate>

@@ -48,9 +48,7 @@ const AlarmAudio = (() => {
   function syncPreviewButton() {
     const button = document.querySelector('#music-play');
     const playing = !preview.paused;
-    const editorButton = document.querySelector('#editor-sound');
-    editorButton.setAttribute('aria-pressed',String(playing || previewRequested));
-    editorButton.setAttribute('aria-label',playing || previewRequested ? 'Остановить мелодию' : 'Прослушать мелодию');
+    const check=document.querySelector('#schedule-sound-check');if(check)check.textContent=playing||previewRequested?'Остановить проверку':'Проверить звук';
     button.textContent = playing || previewRequested ? 'Ⅱ' : '▶';
     button.setAttribute('aria-label', playing || previewRequested ? 'Остановить прослушивание' : 'Послушать выбранную музыку');
   }
@@ -155,7 +153,7 @@ const AlarmAudio = (() => {
     }
   }
   document.querySelector('#music-play').addEventListener('click',togglePreview);
-  document.querySelector('#editor-sound').addEventListener('click',togglePreview);
+
   preview.addEventListener('ended',()=>{previewRequested=false;syncPreviewButton();});
   preview.addEventListener('pause',syncPreviewButton);
   preview.addEventListener('play',syncPreviewButton);
@@ -167,5 +165,11 @@ const AlarmAudio = (() => {
   alarm.addEventListener('error',()=>{if(shouldRing)message('Не удалось открыть мелодию. Можно продолжить задания или выбрать другую запись после закрытия демо',true);});
   document.querySelector('#resume-alarm-audio').addEventListener('click',()=>{if(shouldRing)retry();});
   renderSelection();
-  return {ring,quiet,restore,stop,stopPreview,selection,configure};
+  async function arm(){
+    if(shouldRing)return false;
+    const generation=ringGeneration;alarm.src=track().src;alarm.volume=0;
+    try{await alarm.play();if(!shouldRing && ringGeneration===generation){alarm.pause();alarm.currentTime=0;alarm.volume=volume;}return true;}
+    catch{return false;}
+  }
+  return {ring,quiet,restore,stop,stopPreview,selection,configure,arm};
 })();

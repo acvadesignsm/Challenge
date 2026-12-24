@@ -7,7 +7,7 @@ const MissionRecovery = (() => {
   function clear() { try { sessionStorage.removeItem(key); return true; } catch { return false; } }
   function save(session, deadline, mode) {
     if (!session || !stages.includes(session.stage)) return clear();
-    const record = {version:1,liveCamera:session.liveCamera===true,id:session.id,stage:session.stage,itemId:session.item.id,alarmId:session.alarmId || null,deadline,cameraError:Boolean(session.cameraError),fallbackUsed:Boolean(session.fallbackUsed),mode};
+    const record = {version:1,scheduled:session.scheduled===true,liveCamera:session.liveCamera===true,id:session.id,stage:session.stage,itemId:session.item.id,alarmId:session.alarmId || null,deadline,cameraError:Boolean(session.cameraError),fallbackUsed:Boolean(session.fallbackUsed),mode};
     try { sessionStorage.setItem(key,JSON.stringify(record)); return true; } catch { return false; }
   }
   function decode(raw, items, now = Date.now()) {
@@ -16,7 +16,7 @@ const MissionRecovery = (() => {
     const item=items.find(item=>item.id===record.itemId);
     if (!item || !Number.isSafeInteger(record.deadline) || record.deadline<0 || record.deadline>now+120000 || (record.stage!=='ringing' && record.deadline===0)) return null;
     return {
-      session:{liveCamera:record.liveCamera===true,id:record.id,stage:record.stage,item,isDemoPhoto:false,cameraError:record.cameraError===true,fallbackUsed:record.fallbackUsed===true,alarmId:typeof record.alarmId==='string'?record.alarmId:undefined,audioResumed:record.stage!=='ringing' && record.deadline<=now},
+      session:{scheduled:record.scheduled===true,liveCamera:record.liveCamera===true,id:record.id,stage:record.stage,item,isDemoPhoto:false,cameraError:record.cameraError===true,fallbackUsed:record.fallbackUsed===true,alarmId:typeof record.alarmId==='string'?record.alarmId:undefined,audioResumed:record.stage!=='ringing' && record.deadline<=now},
       deadline:record.deadline,mode:['accept','reject','unavailable'].includes(record.mode)?record.mode:'accept'
     };
   }
