@@ -48,8 +48,8 @@ const AlarmAudio = (() => {
   function syncPreviewButton() {
     const button = document.querySelector('#music-play');
     const playing = !preview.paused;
-    const check=document.querySelector('#schedule-sound-check');if(check)check.textContent=playing||previewRequested?'Остановить проверку':'Проверить звук';
-    button.textContent = playing || previewRequested ? 'Ⅱ' : '▶';
+    const check=document.querySelector('#schedule-sound-check');if(check){const label=playing||previewRequested?'Остановить проверку':'Проверить звук';if(typeof UIIcons!=='undefined')check.innerHTML=UIIcons.render('alarm')+'<span>'+label+'</span>';else check.textContent=label;}
+    if(typeof UIIcons!=='undefined')button.innerHTML=UIIcons.render(playing||previewRequested?'pause':'play');else button.textContent = playing || previewRequested ? 'Ⅱ' : '▶';
     button.setAttribute('aria-label', playing || previewRequested ? 'Остановить прослушивание' : 'Послушать выбранную музыку');
   }
   function message(text,retry=false) {

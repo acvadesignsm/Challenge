@@ -29,8 +29,8 @@
   const nav=document.createElement('nav');nav.className='bottom-nav';nav.setAttribute('aria-label','Разделы приложения');
   const routes=['alarms','plan','pet','help'];
   const tabs=[['plan','Мой сон','M4 5h16v16H4ZM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2'],['alarms','Будильники','M6 3 3 6m15-3 3 3M5 19l-2 2m16-2 2 2M12 8v5l3 2M21 13a9 9 0 1 1-18 0 9 9 0 0 1 18 0'],['pet','Питомец','M6 18c-6 0-5-8 0-8-1-6 7-8 10-3 6-1 9 7 4 10-2 5-10 5-14 1M9 12v1m6-1v1']];
-  const helpLink=document.createElement('a');helpLink.className='help-shortcut';helpLink.href='#help';helpLink.setAttribute('aria-label','Открыть помощь');helpLink.textContent='?';document.querySelector('.shell').prepend(helpLink);
-  nav.innerHTML=tabs.map(([id,label,path])=>`<a href="#${id}" data-view-target="${id}" aria-controls="view-${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span>${label}</span></a>`).join('');document.body.append(nav);
+  const helpLink=document.createElement('a');helpLink.className='help-shortcut';helpLink.href='#help';helpLink.setAttribute('aria-label','Открыть помощь');helpLink.innerHTML=UIIcons.render('help');document.querySelector('.shell').prepend(helpLink);
+  nav.innerHTML=tabs.map(([id,label,path])=>`<a href="#${id}" data-view-target="${id}" aria-controls="view-${id}">${UIIcons.render(({plan:'calendar',alarms:'alarm',pet:'pet'})[id])}<span>${label}</span></a>`).join('');document.body.append(nav);
   function showView(id, focus=true, updateURL=true) {
     if(updateURL && location.hash!==`#${id}`)history.pushState(null,'',`#${id}`);
     document.querySelectorAll('.app-view').forEach(view=>view.hidden=view.dataset.view!==id);
@@ -44,6 +44,8 @@
     const link=event.target.closest('[data-view-target]');if(!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0)return;
     event.preventDefault();if(!document.querySelector('#editor').hidden && !await requestCloseEditor())return;showView(link.dataset.viewTarget);
   });
+  // Keep keyboard-focused controls above the floating navigation
+  document.addEventListener('focusin',event=>{const target=event.target;if(!(target instanceof HTMLElement)||target.closest('dialog,.bottom-nav')||!target.matches('button,a,input,select,summary'))return;requestAnimationFrame(()=>{if(!target.isConnected||(!target.matches(':focus-visible')&&!target.matches('input,select,textarea')))return;const rect=target.getBoundingClientRect(),navTop=nav.getBoundingClientRect().top;if(rect.bottom>navTop-16)target.scrollIntoView({block:'center',behavior:'auto'});});});
   let routing=false;
   async function routeFromURL(){
     if(routing || location.hash==='#main-content' || location.hash==='#editor')return;

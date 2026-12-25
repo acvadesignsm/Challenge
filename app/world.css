@@ -99,3 +99,229 @@
 .sun-drop{display:inline-block;width:12px;height:17px;border-radius:65% 65% 65% 8%;background:linear-gradient(135deg,#fff1ad,#ffb63d);font-size:0;transform:rotate(-30deg);box-shadow:0 0 10px #ffc46330}
 
 .pet-card{--parallax-x:0px;--parallax-y:0px;--look-x:0px;--look-y:0px}
+/* Финальная полировка: одна шкала отступов и один стиль иконок */
+:root{--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:32px;--page-gutter:20px;--nav-reserve:112px}
+html{scroll-padding-top:24px;scroll-padding-bottom:calc(var(--nav-reserve) + 24px);color-scheme:dark}
+.shell{padding:32px 32px calc(var(--nav-reserve) + 32px)}
+.app-view{gap:var(--space-lg)}
+.app-view>h1{margin:0 0 8px;min-height:44px;line-height:1.15;text-wrap:balance;scroll-margin-top:24px}
+.app-view button,.app-view a,.app-view input{scroll-margin-block:24px calc(var(--nav-reserve) + 24px)}
+.ui-icon{display:inline-block;width:24px;height:24px;flex:none;vertical-align:middle;stroke-width:1.8}
+.help-shortcut{top:32px;right:32px;width:44px;height:44px}
+.help-shortcut .ui-icon{width:26px;height:26px}
+.round-button{width:44px;height:44px;padding:10px;display:grid;place-items:center;touch-action:manipulation}
+button,a,summary{touch-action:manipulation}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ffcc84;outline-offset:3px}
+.saved-section{margin:0;display:grid;gap:16px}
+.saved-section .section-heading{margin:0;min-height:32px}
+.saved-section .section-heading h2{font-size:16px;line-height:1.35}
+.alarm-list{gap:12px}
+.alarm-row{padding:24px;border-radius:26px;gap:16px}
+.alarm-row .row-detail{line-height:1.6}
+.alarm-row .row-actions{gap:12px}
+.empty-state{padding:24px;font-size:14px;line-height:1.55}
+/* Иллюстрация героя отделена от текста, лицо всегда помещается целиком */
+#view-alarms .create-alarm-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(100px,.9fr);align-items:center;gap:12px;min-height:184px;padding:24px 24px 24px 28px;border-radius:30px;background:linear-gradient(110deg,#ffbf70,#ffdfa5)}
+#view-alarms .create-copy{width:100%;max-width:none;min-width:0}
+#view-alarms .create-copy strong{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+#view-alarms .create-mascot{position:relative;inset:auto;display:block;width:100%;max-width:176px;height:160px;aspect-ratio:180/190;justify-self:center;border:0;border-radius:0;background:url('assets/alarm-friend.svg') center/contain no-repeat;opacity:1;transform:none;animation:hero-float 4s ease-in-out 1}
+#view-alarms .create-eyes,#view-alarms .create-smile{display:none}
+@keyframes hero-float{0%,100%{transform:translateY(2px) rotate(-2deg)}50%{transform:translateY(-3px) rotate(1deg)}}
+/* Диалоги: отдельные интервалы у подписи, поля, ошибки и действия */
+dialog:not(#camera-capture){width:min(480px,calc(100% - 32px));padding:24px;border-radius:28px;max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+dialog .dialog-header{align-items:center;gap:16px;margin:0 0 24px}
+dialog .dialog-header h2{margin:0;min-width:0;line-height:1.2;font-size:23px;text-transform:none;text-wrap:balance}
+dialog .dialog-header .icon-button{width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;font-size:24px}
+#pet-name-dialog .dialog-header{margin-bottom:24px}
+#pet-name-title:focus{outline:none}
+#pet-name-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#pet-name-form .field-label{margin:0;font-size:14px;line-height:1.4}
+#pet-name-input{width:100%;height:54px;padding:14px 16px;border-radius:16px;font-size:17px;line-height:1.4;margin:0}
+#pet-name-error{margin:0;font-size:13px;line-height:1.5}
+#pet-name-error:empty{display:none}
+#pet-name-form .primary{margin-top:4px;justify-content:center;min-height:54px;font-size:16px;border-radius:18px}
+#pet-name-form input[aria-invalid=true]{border-color:#f5a8a8}
+#repeat-settings .days{gap:10px}#repeat-settings>.primary,#melody-settings>.primary,#kitchen-save{margin-top:20px;justify-content:center;min-height:52px}
+#kitchen-setup .field-hint{margin:0 0 16px}#kitchen-setup fieldset{margin:24px 0}#kitchen-setup .custom-item{margin:24px 0 0;padding:20px}
+#onboarding-copy{margin:16px 0 24px;line-height:1.6}#onboarding-title{margin:0;font-size:28px}.onboarding-actions{margin-top:24px;gap:12px}
+#sleep-entry .field-label{margin:20px 0 10px}#sleep-entry form>.primary{margin-top:20px;justify-content:center;min-height:54px}
+/* Календарь и статистика имеют общие поля, компактную пустую запись */
+#view-plan{gap:24px}
+#view-plan .calendar-card,#view-plan .sleep-stats{padding:24px;border-radius:28px}
+#view-plan .calendar-heading{gap:20px}
+#view-plan .calendar-card>.field-hint{margin:20px 0;font-size:13px;line-height:1.5}
+#view-plan .calendar-weekdays{margin-bottom:12px}
+#view-plan .calendar-grid{row-gap:8px}
+#view-plan .calendar-caption{margin-top:24px;line-height:1.5}
+#view-plan .sleep-stats .section-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:0 0 24px}
+#view-plan .sleep-stats .section-heading h2{font-size:21px;line-height:1.25;margin:0}
+#view-plan #sleep-add{min-height:44px;padding:0;flex:none;font-size:14px}
+#view-plan .sleep-empty{padding:0}
+#view-plan .sleep-empty h3{margin:0;font-size:19px;line-height:1.35;text-wrap:balance}
+#view-plan .sleep-empty p{margin:12px 0 0;font-size:14px;line-height:1.6}
+#view-plan .sleep-metrics{gap:20px}
+/* Помощь: одинаковые поля, векторные символы, шесть быстрых действий без дыр */
+#view-help{gap:24px}
+.help-hero{min-height:100px;margin:0;gap:20px}
+.help-search{min-height:56px;padding:0 16px;gap:12px}
+.help-search .ui-icon{width:22px;height:22px;color:#c5cabb}
+.help-search button{display:grid;place-items:center;padding:6px;min-width:36px}
+.help-search:focus-within{outline:2px solid #ffcc84;outline-offset:3px}
+.help-search input[type=search]:focus-visible{outline:none}
+.help-categories{gap:12px}
+.help-category{padding:20px;min-height:156px;gap:8px;border-radius:26px;justify-content:flex-start}
+.help-category .category-icon{width:30px;height:30px;display:block;margin:0 0 12px}
+.help-category .category-icon .ui-icon{width:30px;height:30px}
+.help-category strong{font-size:17px;line-height:1.25}
+.help-category small{font-size:12px;line-height:1.4}
+.help-tools-heading{font-size:21px;line-height:1.25;margin:8px 0 -8px}
+#help-tools{gap:12px}
+#help-tools>button{padding:16px;min-height:76px;justify-content:flex-start;gap:12px;font-size:14px;line-height:1.4;text-align:left;border-radius:22px}
+#help-tools>button>span{display:block;min-width:0}
+#help-tools>button>.ui-icon{width:22px;height:22px;color:#ffda9d}
+#help-tools .schedule-note,#help-tools .demo-entry,#help-tools .pet-demo-controls{padding:24px;border-radius:26px;margin:0;display:grid;gap:12px}
+#help-tools .schedule-note strong,#help-tools .demo-entry strong{font-size:17px;line-height:1.4;color:#f5ead4}
+#help-tools .schedule-note p,#help-tools .demo-entry p,#help-tools .pet-demo-controls p{margin:0;font-size:14px;line-height:1.6}
+#help-tools .secondary{min-height:52px;margin:4px 0 0;padding:14px 16px;border-radius:18px;font-size:14px;gap:10px;justify-content:center}
+#help-tools .pet-demo-controls .secondary{background:#deccf3;color:#352844;border:0}
+.help-support{padding:24px;border-radius:28px}
+.help-support .support-icon{display:block;width:30px;height:30px}
+.help-support .support-icon svg{width:30px;height:30px;color:#ffe0a6}
+.help-support h2{margin:20px 0 12px;font-size:25px;line-height:1.2;text-wrap:balance}
+.help-support p{margin:0;font-size:14px;line-height:1.6}
+.help-support>div{gap:4px;margin:20px 0}
+.help-support a{min-height:48px;padding:10px 0;line-height:1.45;font-size:14px}
+.help-support small{display:block;border-top:1px solid #ffffff1a;padding-top:16px;line-height:1.5;font-size:12px;overflow-wrap:anywhere}
+.faq-item summary{gap:16px;padding:20px 0;font-size:15px;line-height:1.45}.faq-item summary>span{width:22px;height:22px;display:grid;place-items:center}.faq-item p{margin:0 0 20px;font-size:14px;line-height:1.65}
+/* Мир питомца: меньше пустоты, ресурсы и кнопки не слипаются */
+.pet-world-header{margin:0 60px 24px 0;min-height:56px;gap:16px}
+.pet-world-header h2{font-size:30px;line-height:1.1}
+.pet-kicker{font-size:12px;line-height:1.4;margin-bottom:8px}
+.pet-world{height:clamp(320px,48svh,390px);border-radius:30px}
+.pet-bubble{top:20px;left:20px;right:20px;padding:12px 16px;border-radius:20px 20px 20px 6px;font-size:14px;line-height:1.45}
+#view-pet .pet-scene{inset:106px 0 54px}
+#view-pet .pet-card[data-stage="0"] .pet-creature{width:204px}
+#view-pet .pet-card[data-stage="1"] .pet-creature{width:232px}
+#view-pet .pet-card[data-stage="2"] .pet-creature{width:250px}
+.world-sun{width:70px;height:70px;top:104px;right:10%}
+.world-moon{font-size:64px;top:108px;right:12%}
+.world-stars{inset:76px 24px auto;font-size:20px;line-height:1.8}
+.pet-world-caption{bottom:14px;left:16px;right:16px}
+.pet-resources{padding:24px 0;gap:16px;align-items:start}
+.pet-resources>div{min-width:0;gap:6px}
+.pet-resources strong{font-size:28px;font-variant-numeric:tabular-nums}
+.pet-resources div>span:last-child{font-size:11px;line-height:1.45}
+.pet-growth-row{margin-bottom:12px;line-height:1.5;gap:12px}
+.pet-card #pet-growth{margin:0 0 24px;height:8px}
+.pet-card #pet-feed{min-height:54px;border-radius:18px;font-size:16px}
+.pet-card #pet-message{margin:16px 0 24px;min-height:0;font-size:14px;line-height:1.6}
+.pet-interactions{gap:12px}
+.pet-interactions .secondary{padding:14px 16px;min-height:52px;gap:10px;border-radius:18px}
+.pet-interactions .secondary .ui-icon{width:22px;height:22px}
+.pet-collection{margin-top:32px}
+.collection-heading h3{font-size:22px;line-height:1.3}
+.pet-collection>p{margin:12px 0 20px;font-size:14px;line-height:1.5}
+.pet-collection #pet-collection-grid{gap:10px}
+.collection-item{padding:16px 10px;gap:10px;min-height:132px;border-radius:22px}
+.collection-item>span{display:grid;place-items:center;width:28px;height:28px}
+.collection-item .ui-icon{width:28px;height:28px}
+.collection-item strong{font-size:12px;line-height:1.4}
+.collection-item small{font-size:11px;line-height:1.4}
+.pet-card #pet-motion{margin-top:16px;min-height:44px}
+.pet-card .pet-demo-note{margin:12px 0 0;font-size:12px;line-height:1.55}
+.pet-creature[data-wear=flower] .pet-accessory{width:40px;height:40px;top:9%;right:17%;font-size:0}
+.pet-creature[data-wear=flower] .pet-accessory:after{content:none}
+.pet-creature[data-wear=flower] .pet-accessory svg{width:100%;height:100%;fill:#ffe6a1;stroke:#fff8df;stroke-width:1.4}
+/* Growth flash uses opacity only; keyboard and reduced-motion behavior remain */
+.just-grown .pet-world{animation:none}
+.pet-world:after{content:'';position:absolute;inset:0;border:3px solid #ffe7a4;border-radius:inherit;box-shadow:inset 0 0 32px #ffdf8470;pointer-events:none;opacity:0;z-index:6}
+.just-grown .pet-world:after{animation:growth-opacity 2.8s ease-out}
+@keyframes growth-opacity{25%{opacity:1}100%{opacity:0}}
+.bottom-nav{width:min(440px,calc(100% - 40px));height:76px;bottom:max(12px,env(safe-area-inset-bottom));padding:8px}
+.bottom-nav a{min-height:58px}
+.bottom-nav a[data-view-target=alarms]{min-height:82px}
+.bottom-nav .ui-icon{stroke-width:1.8}
+@media(max-width:600px){
+ .shell{padding:max(24px,env(safe-area-inset-top)) var(--page-gutter) calc(var(--nav-reserve) + 32px)}
+ .help-shortcut{right:var(--page-gutter);top:max(24px,env(safe-area-inset-top))}
+ .app-view>h1{font-size:27px;margin-bottom:8px}
+ #view-alarms .create-alarm-card{grid-template-columns:minmax(0,1.25fr) minmax(92px,.9fr);gap:8px;min-height:160px;padding:20px;border-radius:28px}
+ #view-alarms .create-copy{width:100%;max-width:none}
+ #view-alarms .create-copy strong{font-size:clamp(22px,6.1vw,27px)}
+ #view-alarms .create-mascot{width:100%;height:136px;max-width:146px;inset:auto}
+ .alarm-row{padding:20px;gap:16px}
+ dialog:not(#camera-capture){padding:20px;border-radius:26px}
+ dialog .dialog-header h2{font-size:22px}
+ #view-plan .calendar-card,#view-plan .sleep-stats{padding:24px 20px}
+ #view-plan .sleep-stats .section-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:20px}
+ .help-category{padding:20px 16px;min-height:156px}
+ .help-category strong{font-size:16px}
+ .help-category small{font-size:12px}
+ #help-tools>button{padding:16px 12px;font-size:13px;gap:10px;min-height:76px}
+ .help-support h2{font-size:23px}
+ .pet-world-header h2{font-size:28px}
+ .pet-world{height:clamp(320px,48svh,390px)}
+ .pet-resources{gap:12px}
+ .pet-growth-row{font-size:12px}
+ .pet-collection #pet-collection-grid{gap:8px}
+ .collection-item{padding:14px 8px;min-height:132px}
+ .collection-item strong{font-size:11px}
+}
+@media(max-width:350px){
+ #view-alarms .create-alarm-card{grid-template-columns:minmax(0,1.3fr) minmax(82px,.85fr);padding:18px;gap:4px}
+ #view-alarms .create-copy strong{font-size:22px}
+ #view-alarms .create-mascot{height:124px}
+ .help-category{padding:18px 14px}
+ .help-category strong{font-size:15px}
+ #help-tools>button{font-size:12px;gap:8px}
+ #help-tools>button>.ui-icon{width:20px;height:20px}
+ #view-pet .pet-card[data-stage="2"] .pet-creature{width:228px}
+ .pet-resources div>span:last-child{font-size:10px}
+ .pet-growth-row{flex-direction:column;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){#view-alarms .create-mascot,.just-grown .pet-world:after{animation:none!important}}
+#view-alarms .create-mascot{box-shadow:none;filter:none}
+/* Компактная высота сохраняет место для основной кнопки над меню */
+@media(max-height:740px) and (max-width:600px){
+ .pet-world{height:280px}
+ #view-pet .pet-scene{inset:88px 0 50px}
+ #view-pet .pet-card[data-stage="0"] .pet-creature{width:172px}
+ #view-pet .pet-card[data-stage="1"] .pet-creature{width:184px}
+ #view-pet .pet-card[data-stage="2"] .pet-creature{width:196px}
+ .pet-bubble{font-size:13px}
+ .pet-resources{padding:20px 0}
+}
+/* Настройка: одна ось, персонаж заполняет доступную область */
+.editor-screen{width:100%;max-width:600px;margin:0 auto;padding:16px 20px calc(var(--nav-reserve) + 16px)}
+body.editing .editor-screen{padding-bottom:calc(var(--nav-reserve) + 16px)}
+.editor-header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center;margin:0 0 16px;padding:0 0 16px;min-height:60px}
+.editor-header .back-button{grid-area:1/1;width:44px;height:44px;min-width:44px;min-height:44px;padding:10px;display:grid;place-items:center;border-radius:50%}
+.editor-header .back-label,.editor-header .editor-step{display:none}
+.editor-header:after{content:'';display:block;width:44px;height:44px;grid-area:1/3}
+.editor-header #editor-title{grid-area:1/2;font-size:18px;line-height:1.2;font-weight:650;letter-spacing:-.02em;margin:0;text-align:center;text-transform:none;text-wrap:balance;min-width:0}
+.editor-layout{display:block;margin:0}
+.editor-visual{position:static;width:100%}
+.dial-wrap{--dial-top:130px;width:100%;max-width:none;height:clamp(440px,calc(100svh - 212px),760px);margin:0 auto}
+.dial-wrap>.field-label{top:0;left:0;right:0;font-size:13px;line-height:18px;margin:0;text-align:center}
+.dial-wrap input[type=time]{top:18px;left:50%;transform:translateX(-50%);height:80px;width:100%;max-width:none;padding:0 16px;font-size:clamp(68px,22cqw,110px);line-height:1;letter-spacing:-.065em;text-align:center}
+#dial-hint,.dial-wrap>.field-error{top:106px;left:12px;right:12px;margin:0;font-size:12px;line-height:1.5;text-align:center}
+.time-dial{top:var(--dial-top);width:100%;left:0;right:0}
+.editor-character{top:calc(var(--dial-top) + 15.3cqw);left:0;right:0;bottom:0;border-radius:50% 50% 28px 28px / 48cqw 48cqw 28px 28px}
+.editor-character .character-eyes{top:12cqw;left:28%;right:28%;justify-content:center;gap:8px}
+.editor-character .character-eyes .eye{width:16cqw;height:18cqw;max-width:80px;max-height:90px;flex:none}
+.repeat-trigger{left:7%;right:7%;bottom:126px;min-height:50px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;font-size:14px;border-radius:18px}
+.repeat-trigger>span:first-child{justify-self:start}
+.repeat-trigger strong{justify-self:center;text-align:center;font-size:14px}
+.repeat-trigger>span:last-child{justify-self:end}
+.character-controls{left:7%;right:7%;bottom:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px}
+.character-controls>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:88px;min-width:0}
+.character-controls button{width:52px;height:52px;padding:14px}
+.character-controls .character-save{width:66px;height:66px;padding:21px}
+.character-controls svg{stroke-width:1.8}
+.character-controls span{font-size:12px;line-height:16px;text-align:center;white-space:nowrap}
+.editor-fields{margin:0}
+@media(max-width:600px){.editor-screen{max-width:none;padding-inline:12px}.editor-header{margin-inline:8px}.dial-wrap{height:clamp(440px,calc(100svh - 212px),680px)}}
+@media(max-height:700px){.dial-wrap{--dial-top:118px}.dial-wrap input[type=time]{height:66px;font-size:clamp(64px,21cqw,88px)}#dial-hint,.dial-wrap>.field-error{top:92px}}
+@media(max-width:350px){.editor-header #editor-title{font-size:16px}.repeat-trigger{left:6%;right:6%;padding:12px;font-size:13px}.character-controls{left:6%;right:6%;gap:8px}.character-controls span{font-size:11px}}
+
+.music-controls #music-play .ui-icon{width:22px;height:22px}
