@@ -97,7 +97,7 @@ const LiveCamera=(()=>{
       const next=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:mode},width:{ideal:1280},height:{ideal:960}},audio:false});
       if(closed){stop(next);return;}feed=next;next.getVideoTracks().forEach(track=>track.addEventListener('ended',fail));
       video.srcObject=next;await video.play();
-      if(await frame(()=>!closed))label.textContent='Камера готова — разверни для снимка';
+      if(await frame(()=>!closed))label.textContent='Нажми на превью, чтобы открыть камеру';
     }catch{fail();}})();
     return {close,takeStream(){const next=feed;feed=null;close(true);return next;}};
   }
