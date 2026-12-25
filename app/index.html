@@ -9,16 +9,16 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="bright-theme.css">
   <link rel="stylesheet" href="characters.css">
-  <link rel="stylesheet" href="app-shell.css?v=16">
+  <link rel="stylesheet" href="app-shell.css?v=17">
   <script defer src="ux.js?v=3"></script>
   <script defer src="recovery.js?v=3"></script>
   <script defer src="app.js?v=16"></script>
   <script defer src="audio.js?v=6"></script>
   <script defer src="sleep.js?v=7"></script>
   <script defer src="sleep-dial.js"></script>
-  <script defer src="interface.js?v=11"></script>
+  <script defer src="interface.js?v=12"></script>
   <script defer src="pet.js?v=9"></script>
-  <script defer src="camera.js?v=2"></script>
+  <script defer src="camera.js?v=3"></script>
   <script defer src="setup.js?v=1"></script>
   <script defer src="navigation.js?v=7"></script>
   <script defer src="schedule.js?v=1"></script>
@@ -127,7 +127,7 @@
     <p id="removal-description" class="field-hint"></p>
     <form method="dialog" class="removal-actions"><button class="secondary" value="cancel">Оставить</button><button class="primary" value="delete">Удалить</button></form>
   </dialog>
-  <dialog id="camera-capture" aria-labelledby="capture-title"><div class="dialog-header"><h2 id="capture-title">Сфотографировать</h2><button id="capture-close" class="icon-button" aria-label="Закрыть камеру" type="button">×</button></div><p id="capture-status" role="status">Включаем камеру…</p><video id="capture-video" autoplay playsinline muted></video><button id="capture-shutter" class="primary" type="button" disabled>Сделать снимок</button><button id="capture-retry" class="secondary" type="button" hidden>Повторить доступ к камере</button></dialog>
+  <dialog id="camera-capture" aria-labelledby="capture-title"><div class="dialog-header"><h2 id="capture-title">Сфотографировать</h2><button id="capture-close" class="icon-button" aria-label="Закрыть камеру" type="button">×</button></div><p id="capture-status" role="status">Включаем камеру…</p><video id="capture-video" autoplay playsinline muted></video><button id="capture-shutter" class="primary" type="button" disabled>Сделать снимок</button><button id="capture-retry" class="secondary" type="button" hidden>Перезапустить камеру</button></dialog>
   <dialog id="onboarding" aria-labelledby="onboarding-title"><div class="dialog-header"><span id="onboarding-progress">1 из 3</span><button id="onboarding-close" class="icon-button" aria-label="Закрыть обучение" type="button">×</button></div><h2 id="onboarding-title" tabindex="-1"></h2><p id="onboarding-copy"></p><div id="onboarding-permissions"></div><button id="onboarding-kitchen" class="secondary" type="button" hidden>Выбрать предметы на кухне</button><div class="onboarding-actions"><button id="onboarding-back" class="secondary" type="button">Назад</button><button id="onboarding-next" class="primary" type="button">Дальше</button></div><button id="onboarding-demo" class="text-button" type="button">Сразу попробовать демо без камеры</button></dialog>
   <dialog id="sleep-entry" aria-labelledby="sleep-entry-title">
     <div class="dialog-header"><h2 id="sleep-entry-title">Как поспалось?</h2><button id="sleep-close" class="icon-button" type="button" aria-label="Закрыть отметку сна">×</button></div>

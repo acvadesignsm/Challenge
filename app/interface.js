@@ -20,7 +20,7 @@ function renderCalendar() {
     const label = new Date(year,month,day).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
     const date=SleepLog.dayKey(new Date(year,month,day));
     const hours=SleepLog.hours(date);const mood=SleepLog.mood(hours);
-    html += `<button class="calendar-day ${scheduled?'scheduled':''} ${isToday?'today':''}" data-calendar-day="${day}" aria-label="${label}${scheduled?', подъём по расписанию':''}${hours!==null?`, сон ${hours} ч, ${mood.label}`:', сон не отмечен'}" ${isToday?'aria-current="date"':''}>${SleepLog.face(mood.id)}<span class="date-label">${day}</span>${scheduled?'<i class="schedule-dot" aria-hidden="true"></i>':''}</button>`;
+    html += `<button class="calendar-day ${scheduled?'scheduled':''} ${isToday?'today':''}" data-calendar-day="${day}" aria-label="${label}${scheduled?', подъём по расписанию':''}${hours!==null?`, сон ${hours} ч, ${mood.label}`:', сон не отмечен'}" ${isToday?'aria-current="date"':''}>${SleepLog.face(mood.id)}<span class="date-label">${day}</span></button>`;
   }
   grid.innerHTML=html;
 }
@@ -103,6 +103,6 @@ for (let index = 0; index <= 48; index++) {
   document.querySelector('#dial-ticks').append(tick);
 }
 if (location.hash === '#alarm') openEditor();
-document.querySelector('.calendar-caption').textContent='Точка — есть будильник по расписанию. Нажми прошедший день, чтобы отметить сон';
+document.querySelector('.calendar-caption').textContent='Нажми прошедший день, чтобы отметить сон';
 document.querySelector('.calendar-card .field-hint').textContent='Эмоции — по твоим записям сна, без автоматического измерения';
 
