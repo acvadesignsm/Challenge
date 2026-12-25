@@ -36,7 +36,7 @@ const SleepLog = (() => {
     }
     const content=document.querySelector('#sleep-stats-content');
     if(content){const values=dates.map(date=>hours(dayKey(date))).filter(value=>value!==null);content.innerHTML=values.length?`<div class="sleep-metrics"><div><span>Средний сон</span><strong>${(values.reduce((sum,value)=>sum+value,0)/values.length).toLocaleString('ru-RU',{maximumFractionDigits:1})}<small> ч</small></strong></div><div><span>Отмечено утр</span><strong>${values.length}<small> / 7</small></strong></div></div><p class="stats-explanation">Текущая неделя · данные введены вручную</p>`:'<div class="sleep-empty"><span aria-hidden="true">☾</span><h3>У каждого утра своя история</h3><p>Отметь, сколько спал — здесь появится статистика за текущую неделю</p></div>';
-      content.insertAdjacentHTML('beforeend',`<div class="mood-legend">${[['happy','7–9 ч'],['calm','6–<7 или >9 ч'],['tired','4–<6 ч'],['angry','<4 ч']].map(([id,label])=>`<div>${face(id)}<span>${label}</span></div>`).join('')}</div><p class="stats-explanation">Условные эмоции по выбранной шкале, не оценка здоровья</p>`);
+
     }
   }
   const dialog=document.querySelector('#sleep-entry');

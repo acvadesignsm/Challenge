@@ -1,140 +1,71 @@
 'use strict';
-
-// Весь прогресс этого каркаса демонстрационный и хранится только в браузере
-const PET_STAGES = [
-  {name:'Малыш', threshold:0, next:3},
-  {name:'Подросший', threshold:3, next:7},
-  {name:'Взрослый', threshold:7, next:null}
-];
-const storedPet = state.pet && typeof state.pet === 'object' ? state.pet : {};
-state.pet = {
-  food: Number.isSafeInteger(storedPet.food) && storedPet.food >= 0 ? storedPet.food : 0,
-  feedings: Number.isSafeInteger(storedPet.feedings) && storedPet.feedings >= 0 ? storedPet.feedings : 0,
-  rewardedDays: Array.isArray(storedPet.rewardedDays) ? [...new Set(storedPet.rewardedDays.filter(day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)))] : []
-};
-let petJoyTimer;
-let petFeedTimer;
-let petPreview = null;
-
-function petLocalDay() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+// Питомец живёт локально; ответ распознавания в браузерном сценарии имитируется
+const PET_STAGES=PetRules.stages;
+state.pet=PetRules.normalize(state.pet);
+let petPreview=null,petMoodTimer,petFeedTimer,petMoment='';
+const petCard=document.querySelector('.pet-card');
+petCard.innerHTML=`<div class="pet-world-header"><div><span class="pet-kicker">Твой утренний друг</span><h2 id="pet-title"></h2></div><button id="pet-rename" type="button" class="round-button" aria-label="Изменить имя питомца">✎</button></div>
+<div id="pet-preview-banner" class="pet-preview-banner" hidden><span>Тестовый друг · прогресс не сохраняется</span><button id="pet-preview-return" type="button">К моему питомцу</button></div>
+<div class="pet-world" id="pet-world" data-time="morning"><div class="world-rays" aria-hidden="true"></div><span class="world-sun" aria-hidden="true"></span><span class="world-moon" aria-hidden="true">☾</span><div class="world-stars" aria-hidden="true">✦　·　✧<br>　✧　　·<br>·　　✦</div><div class="world-cloud cloud-far" aria-hidden="true"></div><div class="world-cloud cloud-near" aria-hidden="true"></div>
+<div id="pet-bubble" class="pet-bubble" role="status"></div><div class="pet-scene"><button id="pet-touch" class="pet-creature" type="button" aria-label="Погладить питомца"><span class="pet-arm arm-left"></span><span class="pet-arm arm-right"></span><span class="pet-feet"></span><span class="pet-sprout"></span><div class="pet-eyes" aria-hidden="true"><i></i><i></i></div><span class="pet-cheeks" aria-hidden="true"></span><span class="pet-mouth" aria-hidden="true"></span><span class="pet-accessory" aria-hidden="true"></span><span class="pet-hearts" aria-hidden="true">♡</span></button><span class="pet-bowl" aria-hidden="true"><span class="pet-food-pile"></span></span><span class="pet-crumbs" aria-hidden="true"></span></div><div class="world-ground" aria-hidden="true"></div><div class="pet-world-caption"><span id="pet-mood"></span><span id="pet-stage"></span></div></div>
+<div class="pet-resources"><div><span class="sun-drop" aria-hidden="true">◆</span><strong id="pet-food">0</strong><span>солнечных капелек</span></div><div><strong id="pet-days">0</strong><span>успешных дней</span></div><div><strong id="pet-streak">0</strong><span>дней подряд</span></div></div>
+<div class="pet-growth-row"><span id="pet-growth-label"></span><span id="pet-next-stage"></span></div><progress id="pet-growth" value="0" max="3" aria-label="Рост питомца"></progress>
+<button id="pet-feed" class="primary" type="button">Покормить · 1 капелька</button><p id="pet-message" class="pet-message" role="status"></p>
+<div class="pet-interactions"><button id="pet-stroke" type="button" class="secondary">♡ Погладить</button><button id="pet-decorate" type="button" class="secondary">✦ Украсить</button></div>
+<section class="pet-collection" id="pet-collection" aria-labelledby="pet-collection-title"><div class="collection-heading"><h3 id="pet-collection-title">Твои находки</h3><span id="pet-unlocked-count"></span></div><p>Маленькие награды за ваши утра вместе</p><div id="pet-collection-grid"></div><button id="pet-reset-look" class="text-button" type="button">Вернуть обычный вид</button></section>
+<button id="pet-motion" class="text-button" type="button">Остановить анимацию</button><p class="pet-demo-note">В черновике награды выдаются за завершение двух заданий с имитацией проверки фото</p>
+<div class="pet-demo-controls"><button id="pet-demo-start" class="secondary" type="button">Попробовать кормление</button><button id="pet-demo-exit" class="text-button" type="button" hidden>Вернуться к моему питомцу</button><p id="pet-demo-note"></p></div>`;
+const nameDialog=document.createElement('dialog');nameDialog.id='pet-name-dialog';nameDialog.setAttribute('aria-labelledby','pet-name-title');
+nameDialog.innerHTML='<div class="dialog-header"><h2 id="pet-name-title">Как зовут друга?</h2><button type="button" class="icon-button" id="pet-name-close" aria-label="Закрыть изменение имени">×</button></div><form id="pet-name-form" novalidate><label class="field-label" for="pet-name-input">Имя питомца</label><input id="pet-name-input" type="text" maxlength="24" autocomplete="off" required><p id="pet-name-error" role="alert" class="error"></p><button class="primary" type="submit">Сохранить имя</button></form>';document.body.append(nameDialog);
+function petLocalDay(){return PetRules.dayKey();}
+function petStageIndex(pet=state.pet){return PetRules.stage(pet);}
+function currentPet(){return petPreview||state.pet;}
+function petSave(next,message){if(petPreview){petPreview=next;return true;}const previous=state.pet;state.pet=next;if(persist())return true;state.pet=previous;renderPet(message||'Не удалось сохранить изменение — попробуй ещё раз');return false;}
+const moodNames={happy:'Счастливый',calm:'Спокойный',hungry:'Ждёт капельку',sleepy:'Сонный',fed:'Сытый',surprised:'Удивлённый',delighted:'В восторге'};
+function petBaseMood(pet,time){return time==='night'?'sleepy':pet.food?'happy':pet.rewardedDays.includes(petLocalDay())?'calm':'hungry';}
+function petLine(mood,time){return ({fed:'Ммм, кусочек солнышка!',surprised:'О, привет! Как здорово, что ты здесь',delighted:'Ура! Мы справились!',happy:'Ещё чуть-чуть, у тебя получается!',hungry:'Встанем вместе — и поймаем капельку',sleepy:'Поставим будильник на завтра?',calm:time==='morning'?'Доброе утро! Встаём вместе?':time==='evening'?'Солнце отдыхает. Скоро и нам пора':'Как здорово, что ты снова здесь!'})[mood];}
+function renderPet(message){
+  const pet=currentPet(),index=petStageIndex(pet),stage=PET_STAGES[index],time=PetRules.timeOfDay(),mood=petMoment||petBaseMood(pet,time);
+  petCard.dataset.stage=String(index);petCard.dataset.mood=mood;petCard.dataset.motion=pet.motion?'playing':'paused';
+  const world=document.querySelector('#pet-world');world.dataset.time=pet.equipped.sky==='auto'?time:pet.equipped.sky;world.dataset.effect=pet.equipped.effect;
+  const creature=document.querySelector('.pet-creature');creature.dataset.wear=pet.equipped.wear;
+  document.querySelector('#pet-title').textContent=pet.name;creature.setAttribute('aria-label',`Погладить питомца ${pet.name}`);
+  document.querySelector('#pet-mood').textContent=moodNames[mood];document.querySelector('#pet-stage').textContent=stage.name+(petPreview?' · демо':'');
+  document.querySelector('#pet-bubble').textContent=petLine(mood,time);document.querySelector('#pet-food').textContent=String(pet.food);
+  document.querySelector('#pet-days').textContent=String(pet.rewardedDays.length);document.querySelector('#pet-streak').textContent=String(PetRules.streak(pet));
+  document.querySelector('#pet-feed').textContent=pet.food?'Покормить · 1 капелька':'Как получить капельку?';document.querySelector('#pet-feed').disabled=false;
+  const progress=document.querySelector('#pet-growth');progress.max=stage.next?stage.next-stage.threshold:1;progress.value=stage.next?pet.feedings-stage.threshold:1;
+  progress.setAttribute('aria-valuetext',stage.next?`${pet.feedings} из ${stage.next} кормлений, ${stage.name}`:'Взрослый питомец');
+  document.querySelector('#pet-growth-label').textContent=stage.next?`${pet.feedings} из ${stage.next} кормлений`:`${pet.feedings} кормлений вместе`;
+  document.querySelector('#pet-next-stage').textContent=stage.next?`Дальше: ${PET_STAGES[index+1].name.toLowerCase()}`:'Все стадии открыты';
+  document.querySelector('#pet-message').textContent=message||(pet.food?'Капельки можно копить и тратить в любое время':'Заверши два утренних задания — получишь одну капельку за день');
+  document.querySelector('#pet-motion').textContent=pet.motion?'Остановить анимацию':'Включить анимацию';
+  document.querySelector('#pet-demo-exit').hidden=!petPreview;document.querySelector('#pet-preview-banner').hidden=!petPreview;document.querySelector('#pet-demo-start').textContent=petPreview?'Начать демо заново':'Попробовать кормление';
+  document.querySelector('#pet-demo-note').textContent=petPreview?'Тестовый друг: 14 капелек и 7 тестовых дней для примерки. Рост после 3 и 14 кормлений, настоящий прогресс не меняется':'Посмотри кормление и рост без ожидания нового дня';
+  document.querySelector('#pet-unlocked-count').textContent=`${pet.unlocked.length} / ${PetRules.collection.length}`;
+  document.querySelector('#pet-collection-grid').innerHTML=PetRules.collection.map(item=>{const open=pet.unlocked.includes(item.id),active=pet.equipped[item.type]===item.id;return `<button type="button" data-pet-item="${item.id}" class="collection-item ${open?'unlocked':'locked'}" aria-pressed="${active}"><span aria-hidden="true">${open?item.icon:'◇'}</span><strong>${item.name}</strong><small>${active?'Надето':open?'Примерить':item.hint}</small></button>`;}).join('');
 }
-function petStageIndex(pet = state.pet) {
-  return pet.feedings >= 7 ? 2 : pet.feedings >= 3 ? 1 : 0;
+function petReact(mood,message,duration=3200){clearTimeout(petMoodTimer);petMoment=mood;renderPet(message);petMoodTimer=setTimeout(()=>{petMoment='';renderPet();},duration);}
+function rewardPetForDay(){
+  const result=PetRules.reward(state.pet),before=state.pet.unlocked.length;
+  if(result.added){const previous=state.pet;state.pet=result.pet;if(!persist()){state.pet=previous;renderPet('Не удалось сохранить капельку — проверь доступное место');return 'Не удалось сохранить капельку';}}
+  const text=result.added?'Питомец радуется! +1 солнечная капелька за сегодняшний подъём':'Питомец радуется! Капелька за сегодня уже получена';
+  petReact('delighted',result.pet.unlocked.length>before?'Открыта новая находка — загляни в коллекцию':text);return text;
 }
-function renderPet(message) {
-  const pet = petPreview || state.pet;
-  const index = petStageIndex(pet);
-  const stage = PET_STAGES[index];
-  const card = document.querySelector('.pet-card');
-  card.dataset.stage = String(index);
-  document.querySelectorAll('[data-pet-step]').forEach(step=>{
-    const current=Number(step.dataset.petStep)===index;
-    step.classList.toggle('is-current',current);
-    step.classList.toggle('is-grown',Number(step.dataset.petStep)<index);
-    if(current)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current');
-  });
-  document.querySelector('#pet-mood').textContent=document.querySelector('.pet-creature').classList.contains('is-happy')?'Радуется':'Спокоен';
-  document.querySelector('#pet-stage').textContent = stage.name + (petPreview ? ' · демо' : '');
-  document.querySelector('#pet-food').textContent = String(pet.food);
-  document.querySelector('#pet-feed').disabled = pet.food < 1;
-  const progress = document.querySelector('#pet-growth');
-  progress.max = stage.next || 7;
-  progress.value = Math.min(pet.feedings, progress.max);
-  progress.setAttribute('aria-valuetext', stage.next ? `${pet.feedings} из ${stage.next} кормлений, ${stage.name}` : 'Взрослый питомец');
-  document.querySelector('#pet-growth-label').textContent = stage.next ? `Кормлений: ${pet.feedings} из ${stage.next}` : 'Вырос! Можно кормить дальше';
-  document.querySelector('#pet-demo-exit').hidden = !petPreview;
-  document.querySelector('#pet-demo-start').textContent = petPreview ? 'Начать демо заново' : 'Попробовать кормление';
-  document.querySelector('#pet-demo-note').textContent = petPreview ? 'Демопитомец · 7 тестовых порций. Корми кнопкой выше: рост после 3 и 7 кормлений. Прогресс не сохраняется' : 'Посмотри кормление и рост на тестовом питомце — твой прогресс сохранится';
-  document.querySelector('#pet-message').textContent = message || (petPreview ? (pet.food ? 'Демо готово! Нажми «Покормить · 1 порция»' : 'Демо завершено — питомец вырос! Можно начать заново или вернуться к своему') : (pet.food ? 'Порции можно копить и тратить в любое время' : state.pet.rewardedDays.includes(petLocalDay()) ? 'Порция за сегодня уже получена — новая завтра' : 'Еда появится после первого успешного дня'));
-}
-function rejoicePet() {
-  const creature = document.querySelector('.pet-creature');
-  clearTimeout(petJoyTimer);
-  creature.classList.remove('is-happy');
-  // Перезапуск анимации также при повторном успешном проходе
-  void creature.offsetWidth;
-  creature.classList.add('is-happy');
-  document.querySelector('#pet-mood').textContent='Радуется';
-  petJoyTimer = setTimeout(()=>{creature.classList.remove('is-happy');document.querySelector('#pet-mood').textContent='Спокоен';},3000);
-}
-function rewardPetForDay() {
-  const day = petLocalDay();
-  if (state.pet.rewardedDays.includes(day)) {
-    rejoicePet();
-    const message = 'Питомец радуется! Порция за сегодня уже получена';
-    renderPet(message);
-    return message;
-  }
-  const previous = state.pet;
-  state.pet = {...previous, food:previous.food+1, rewardedDays:[...previous.rewardedDays,day]};
-  if (!persist()) {
-    state.pet = previous;
-    const message = 'Не удалось сохранить порцию — проверь доступное место в браузере';
-    renderPet(message);
-    return message;
-  }
-  rejoicePet();
-  const message = 'Питомец радуется! +1 порция за сегодняшний демоподъём';
-  renderPet(message);
-  return message;
-}
-document.addEventListener('alarm-completed', event => {
-  event.detail.session.petRewardMessage = rewardPetForDay();
-});
-document.querySelector('#pet-feed').addEventListener('click',()=>{
-  if (petPreview) {
-    if (!petPreview.food) return;
-    const before = petStageIndex(petPreview);
-    petPreview.food--; petPreview.feedings++;
-    animateFeeding(); rejoicePet();
-    renderPet(petStageIndex(petPreview)!==before ? `Демо: новая стадия — ${PET_STAGES[petStageIndex(petPreview)].name.toLowerCase()}` : 'Демо: ням! Корм и крошки — всё как у твоего питомца');
-    return;
-  }
-  if (state.pet.food < 1) { renderPet('Сейчас еды нет — новая порция за следующий успешный день'); return; }
-  const before = petStageIndex();
-  const previous = state.pet;
-  state.pet = {...previous, food:previous.food-1, feedings:previous.feedings+1};
-  if (!persist()) { state.pet = previous; renderPet('Кормление не сохранено, порция не потрачена'); return; }
-  animateFeeding();
-  const grown = petStageIndex() !== before;
-  rejoicePet();
-  renderPet(grown ? `Спасибо за еду! Новая стадия: ${PET_STAGES[petStageIndex()].name.toLowerCase()}` : 'Ням! Питомец сыт и доволен');
-});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderPet();});
+document.addEventListener('alarm-completed',event=>{event.detail.session.petRewardMessage=rewardPetForDay();});
+function animateFeeding(grown){const scene=document.querySelector('.pet-scene');scene.classList.remove('is-feeding');void scene.offsetWidth;scene.classList.add('is-feeding');const crumbs=document.querySelector('.pet-crumbs');crumbs.replaceChildren();for(let i=0;i<11;i++){const crumb=document.createElement('i');crumb.style.setProperty('--dx',`${(i-5)*16}px`);crumb.style.setProperty('--dy',`${-35-(i%3)*20}px`);crumb.style.setProperty('--delay',`${i*.035}s`);crumbs.append(crumb);}if(grown){petCard.classList.remove('just-grown');void petCard.offsetWidth;petCard.classList.add('just-grown');}clearTimeout(petFeedTimer);petFeedTimer=setTimeout(()=>{scene.classList.remove('is-feeding');petCard.classList.remove('just-grown');},2800);}
+document.querySelector('#pet-feed').addEventListener('click',()=>{const pet=currentPet();if(!pet.food){petReact('hungry','Заверши оба утренних задания — получишь одну капельку. Повторный проход в тот же день её не добавляет');return;}const before=petStageIndex(pet),next=PetRules.feed(pet);if(!petSave(next,'Кормление не сохранено, капелька не потрачена'))return;const grown=before!==petStageIndex(next);animateFeeding(grown);petReact(grown?'delighted':'fed',grown?`Новая стадия: ${PET_STAGES[petStageIndex(next)].name.toLowerCase()}`:'Спасибо за кусочек солнышка!');});
+const stroke=()=>petReact('happy','Мур-мур. Хорошо, когда ты рядом');document.querySelector('#pet-stroke').addEventListener('click',stroke);
+let touchStart=null,wasStroke=false;const touch=document.querySelector('#pet-touch');touch.addEventListener('pointerdown',event=>{wasStroke=false;touchStart={x:event.clientX,y:event.clientY};});touch.addEventListener('pointerup',event=>{if(!touchStart)return;const distance=Math.hypot(event.clientX-touchStart.x,event.clientY-touchStart.y);touchStart=null;if(distance>22){wasStroke=true;stroke();}});touch.addEventListener('pointercancel',()=>touchStart=null);touch.addEventListener('click',()=>{if(wasStroke){wasStroke=false;return;}petReact('surprised');});
+document.querySelector('#pet-world').addEventListener('pointermove',event=>{const rect=event.currentTarget.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width-.5,y=(event.clientY-rect.top)/rect.height-.5;petCard.style.setProperty('--look-x',`${x*9}px`);petCard.style.setProperty('--look-y',`${y*6}px`);petCard.style.setProperty('--parallax-x',`${x*8}px`);petCard.style.setProperty('--parallax-y',`${y*5}px`);});document.querySelector('#pet-world').addEventListener('pointerleave',()=>{for(const key of ['--look-x','--look-y','--parallax-x','--parallax-y'])petCard.style.setProperty(key,'0px');});
+document.querySelector('#pet-decorate').addEventListener('click',()=>{document.querySelector('#pet-collection').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelector('[data-pet-item]').focus({preventScroll:true});});
+document.querySelector('#pet-collection-grid').addEventListener('click',event=>{const id=event.target.closest('[data-pet-item]')?.dataset.petItem;if(!id)return;const pet=currentPet(),next=PetRules.equip(pet,id);if(next===pet){const item=PetRules.collection.find(i=>i.id===id);petReact('calm',`Эта находка откроется: ${item.hint.toLowerCase()}`);return;}if(petSave(next))petReact('delighted','Вот это образ!');});
+document.querySelector('#pet-reset-look').addEventListener('click',()=>{if(petSave(PetRules.normalize({...currentPet(),equipped:{}})))petReact('calm','Снова моё любимое облачное небо');});
+document.querySelector('#pet-rename').addEventListener('click',()=>{document.querySelector('#pet-name-input').value=currentPet().name;document.querySelector('#pet-name-error').textContent='';nameDialog.showModal();});document.querySelector('#pet-name-close').addEventListener('click',()=>nameDialog.close());
+document.querySelector('#pet-name-form').addEventListener('submit',event=>{event.preventDefault();const name=PetRules.name(document.querySelector('#pet-name-input').value);if(!name){document.querySelector('#pet-name-error').textContent='Напиши имя — до 24 символов';return;}if(petSave(PetRules.normalize({...currentPet(),name}))){nameDialog.close();petReact('happy',`Теперь меня зовут ${name}`);}});
+document.querySelector('#pet-motion').addEventListener('click',()=>{if(petSave(PetRules.normalize({...currentPet(),motion:currentPet().motion?'paused':'playing'})))renderPet();});
+document.querySelector('#pet-demo-start').addEventListener('click',()=>{location.hash='#pet';petPreview=PetRules.normalize({food:14,name:'Тестовое облачко',rewardedDays:Array.from({length:7},(_,i)=>{const date=new Date();date.setDate(date.getDate()-i);return PetRules.dayKey(date);})});petMoment='';renderPet();document.querySelector('#pet-world').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});function exitPetPreview(){petPreview=null;petMoment='';renderPet();}
+document.querySelector('#pet-demo-exit').addEventListener('click',exitPetPreview);document.querySelector('#pet-preview-return').addEventListener('click',exitPetPreview);
+let lastPetTime=PetRules.timeOfDay();setInterval(()=>{const time=PetRules.timeOfDay();if(time!==lastPetTime){lastPetTime=time;petReact(time==='night'?'sleepy':'happy',time==='night'?'Пора отдыхать. До утра':'Просыпаюсь вместе с тобой');}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastPetTime=PetRules.timeOfDay();petMoment='';renderPet();}});
 renderPet();
-
-function animateFeeding() {
-  const scene = document.querySelector('.pet-scene');
-  scene.classList.remove('is-feeding'); void scene.offsetWidth; scene.classList.add('is-feeding');
-  const crumbs = document.querySelector('.pet-crumbs');
-  crumbs.replaceChildren();
-  for (let i=0;i<9;i++) {
-    const crumb = document.createElement('i');
-    crumb.style.setProperty('--dx',`${(i-4)*15}px`);
-    crumb.style.setProperty('--dy',`${-30-(i%3)*16}px`);
-    crumb.style.setProperty('--delay',`${i*.035}s`);
-    crumbs.append(crumb);
-  }
-  clearTimeout(petFeedTimer);
-  petFeedTimer=setTimeout(()=>scene.classList.remove('is-feeding'),2800);
-}
-
-document.querySelector('#pet-demo-start').addEventListener('click',()=>{
-  petPreview = {food:7,feedings:0}; renderPet();
-  document.querySelector('#pet-feed').focus({preventScroll:true});
-  document.querySelector('.pet-scene').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-});
-document.querySelector('#pet-demo-exit').addEventListener('click',()=>{
-  petPreview = null; renderPet();
-  document.querySelector('#pet-demo-start').focus({preventScroll:true});
-});
-
-// Ручная остановка фонового движения дополнительно к системному reduced-motion
-const petMotionButton=document.querySelector('#pet-motion');
-petMotionButton.addEventListener('click',()=>{
-  const paused=document.querySelector('.pet-card').dataset.motion!=='paused';
-  petMotionButton.textContent=paused?'Включить анимацию':'Остановить анимацию';
-  document.querySelector('.pet-card').dataset.motion=paused?'paused':'playing';
-});

@@ -427,7 +427,7 @@ $('#mission-content').addEventListener('click', event => {
   if (action === 'demo-photo') { clearMissionPhoto(); session.isDemoPhoto = true; session.saveError = false; renderMission(); submitMission(); }
   if (action === 'submit') submitMission();
   if (action === 'emergency') { AlarmAudio.stop(); clearMissionPhoto(); session.stage = 'emergency'; session.cameraError = false; pauseDeadline = 0; renderMission(); }
-  if (action === 'close') closeMorning();
+  if (action === 'close') { closeMorning(); location.hash='#alarms'; }
 });
 async function captureMission() {
   if(cameraMode!=='real'){toast('Живая камера не включена. Доступ можно настроить в разделе «Помощь»');return;}
