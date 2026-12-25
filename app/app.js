@@ -291,7 +291,7 @@ function renderMissionContent() {
     return;
   }
   const isItem = stage === 'item';
-  area.innerHTML = `<div class="mission-hero"><small>ЗАДАНИЕ ${isItem ? '01' : '02'} / 02</small><h2>${isItem ? escapeHTML(session.item.name) : 'Селфи со щёткой'}</h2><small>${isItem ? 'НА КУХНЕ' : 'В ВАННОЙ'}</small></div><p class="mission-copy">${escapeHTML(isItem ? TEXTS.item_mission.replace('{предмет}', session.item.name) : TEXTS.selfie_mission)}</p>${missionPreview ? `<img width="640" height="480" class="mission-preview" src="${missionPreview}" alt="Снимок для текущего задания">` : session.isDemoPhoto ? '<div class="empty-state">Тестовый снимок · без камеры и личных фото</div>' : ''}${!missionPreview && !session.isDemoPhoto && session.liveCamera ? '<div id="mission-camera-preview" class="mission-camera-mini"><span>Включаем камеру…</span></div>' : ''}<p id="mission-feedback" class="error" role="alert" tabindex="-1"></p><div class="mission-actions">${cameraMode==='real' ? `<button class="primary" data-mission="capture">${missionPreview || session.isDemoPhoto ? 'Переснять' : session.liveCamera ? 'Развернуть камеру' : 'Сфотографировать'} <span aria-hidden="true">↗</span></button>` : '<p class="field-hint">Деморежим без камеры — используй тестовый снимок</p>'}<button class="secondary" data-mission="demo-photo">Использовать тестовый снимок — демо</button>${missionPreview || session.isDemoPhoto ? '<button class="primary" data-mission="submit">Продолжить · проверка имитируется</button>' : ''}</div>`;
+  area.innerHTML = `<div class="mission-hero"><small>ЗАДАНИЕ ${isItem ? '01' : '02'} / 02</small><h2>${isItem ? escapeHTML(session.item.name) : 'Селфи со щёткой'}</h2><small>${isItem ? 'НА КУХНЕ' : 'В ВАННОЙ'}</small></div><p class="mission-copy">${escapeHTML(isItem ? TEXTS.item_mission.replace('{предмет}', session.item.name) : TEXTS.selfie_mission)}</p>${missionPreview ? `<img width="640" height="480" class="mission-preview" src="${missionPreview}" alt="Снимок для текущего задания">` : session.isDemoPhoto ? '<div class="empty-state">Тестовый снимок · без камеры и личных фото</div>' : ''}${!missionPreview && !session.isDemoPhoto && session.liveCamera ? '<div id="mission-camera-preview" class="mission-camera-mini"><span>Включаем камеру…</span></div>' : ''}<p id="mission-feedback" class="error" role="alert" tabindex="-1"></p><div class="mission-actions">${cameraMode==='real' ? `<button class="primary" data-mission="capture">${missionPreview || session.isDemoPhoto ? 'Переснять' : session.liveCamera ? 'Развернуть камеру' : 'Сфотографировать'} <span aria-hidden="true">↗</span></button>` : '<p class="field-hint">Деморежим без камеры — используй тестовый снимок</p>'}<button class="secondary" data-mission="demo-photo">Использовать тестовый снимок — демо</button>${session.saveError && (missionPreview || session.isDemoPhoto) ? '<button class="primary" data-mission="submit">Повторить сохранение</button>' : ''}</div>`;
   updateTimer();
 }
 function updateTimer() {
@@ -305,7 +305,9 @@ function updateTimer() {
 function missionBusy(busy) {
   document.querySelectorAll('#mission-content [data-mission]').forEach(button=>button.disabled=busy);
   const button = $('#mission-content [data-mission="submit"]');
-  if (button) { button.textContent = busy ? 'Сохраняем селфи…' : 'Продолжить · проверка имитируется'; button.setAttribute('aria-busy',String(busy)); }
+  if (button) { button.textContent = busy ? 'Сохраняем селфи…' : 'Повторить сохранение'; button.setAttribute('aria-busy',String(busy)); }
+  $('#mission-content').setAttribute('aria-busy',String(busy));
+  if (busy) $('#mission-feedback').textContent = 'Сохраняем селфи…';
   $('#camera-failure').disabled = busy;
 }
 async function submitMission() {
@@ -330,6 +332,7 @@ async function submitMission() {
     return;
   }
   active.submitting = true;
+  active.saveError = false;
   missionBusy(true);
   const photo = missionBlob;
   let savedId;
@@ -352,6 +355,8 @@ async function submitMission() {
     renderMission();
   } catch {
     if (session === active && active.stage === 'selfie') {
+      active.saveError = true;
+      renderMission();
       $('#mission-feedback').textContent = 'Не удалось сохранить селфи. Освободи место в браузере и попробуй снова';
       toast($('#mission-feedback').textContent,'error');
     }
@@ -419,7 +424,7 @@ $('#mission-content').addEventListener('click', event => {
   if (!action || !session || session.submitting) return;
   if (action === 'begin') { AlarmAudio.quiet(); session.audioResumed = false; session.stage = 'item'; pauseDeadline = Date.now()+120000;  renderMission(); }
   if (action === 'capture') captureMission();
-  if (action === 'demo-photo') { clearMissionPhoto(); session.isDemoPhoto = true; renderMission(); }
+  if (action === 'demo-photo') { clearMissionPhoto(); session.isDemoPhoto = true; session.saveError = false; renderMission(); submitMission(); }
   if (action === 'submit') submitMission();
   if (action === 'emergency') { AlarmAudio.stop(); clearMissionPhoto(); session.stage = 'emergency'; session.cameraError = false; pauseDeadline = 0; renderMission(); }
   if (action === 'close') closeMorning();
@@ -434,7 +439,8 @@ async function captureMission() {
     if (!photo && session===active) { renderMission(); return; }
     if (!photo || session !== active || active.stage !== stage || active.submitting) return;
     clearMissionPhoto(); missionBlob = photo; missionPreview = URL.createObjectURL(photo);
-    active.isDemoPhoto = false; renderMission();
+    active.isDemoPhoto = false; active.saveError = false; renderMission();
+    await submitMission();
   } catch {
     if (session !== active) return;
     active.cameraError = true; clearMissionPhoto(); renderMission();
